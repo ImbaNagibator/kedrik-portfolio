@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <pattern id="gDots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="2.8" fill="#0B0B0C"/>
+    </pattern>
+    <pattern id="gDotsLime" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="2.6" fill="#C8FF00"/>
+    </pattern>
+    <path id="gPetalBig" d="M0 0 C-48 -56 -52 -150 0 -222 C52 -150 48 -56 0 0 Z"/>
+    <path id="gPetalMid" d="M0 0 C-34 -36 -38 -106 0 -152 C38 -106 34 -36 0 0 Z"/>
+    <path id="gPetalSmall" d="M0 0 C-24 -24 -26 -68 0 -96 C26 -68 24 -24 0 0 Z"/>
+    <path id="gLeaf" d="M0 0 C-52 -36 -58 -124 0 -184 C58 -124 52 -36 0 0 Z"/>
+    <path id="gStar" d="M0 -20 L5 -5 L20 0 L5 5 L0 20 L-5 5 L-20 0 L-5 -5 Z"/>
+    <path id="gBolt" d="M0 -36 L-26 6 L-4 6 L-16 44 L28 -4 L6 -4 Z"/>
+  </defs>
+
+  <rect width="800" height="1000" fill="#0B0B0C"/>
+
+  <!-- moon + halo -->
+  <circle cx="590" cy="226" r="256" stroke="#C8FF00" stroke-width="4" stroke-dasharray="3 18" stroke-linecap="round" opacity=".7"/>
+  <circle cx="566" cy="210" r="216" fill="#6A4CFF"/>
+  <circle cx="590" cy="226" r="214" fill="#F2EEE3"/>
+  <circle cx="590" cy="226" r="214" fill="url(#gDots)" opacity=".45"/>
+  <circle cx="590" cy="226" r="214" stroke="#0B0B0C" stroke-width="10"/>
+
+  <!-- sky sparks -->
+  <use href="#gStar" fill="#FF4D3A" transform="translate(96 168) scale(1.2)"/>
+  <use href="#gStar" fill="#F2EEE3" transform="translate(684 92) scale(.8)"/>
+  <use href="#gStar" fill="#C8FF00" transform="translate(420 96) scale(.7)"/>
+  <use href="#gStar" fill="#F2EEE3" transform="translate(736 512) scale(.65)"/>
+  <use href="#gStar" fill="#FF4D3A" transform="translate(64 390) scale(.75)"/>
+  <circle cx="142" cy="286" r="8" fill="#C8FF00"/>
+  <circle cx="754" cy="292" r="9" fill="#FF4D3A"/>
+  <circle cx="702" cy="146" r="6" fill="#F2EEE3"/>
+  <circle cx="328" cy="128" r="7" fill="#FF4D3A"/>
+  <circle cx="748" cy="620" r="6" fill="#C8FF00"/>
+  <path d="M58 250 C84 238 100 214 104 188" stroke="#F2EEE3" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
+
+  <!-- back leaves -->
+  <use href="#gLeaf" fill="#C8FF00" stroke="#0B0B0C" stroke-width="8" transform="translate(252 612) rotate(55) scale(.95)"/>
+  <use href="#gLeaf" fill="#6A4CFF" stroke="#0B0B0C" stroke-width="8" transform="translate(534 650) rotate(-54) scale(.92)"/>
+  <use href="#gLeaf" fill="#C8FF00" stroke="#0B0B0C" stroke-width="8" transform="translate(574 868) rotate(64) scale(1.15)"/>
+  <use href="#gLeaf" fill="#2F5BFF" stroke="#0B0B0C" stroke-width="8" transform="translate(220 742) rotate(-52) scale(1.08)"/>
+
+  <!-- stems -->
+  <g stroke="#C8FF00" stroke-width="14" stroke-linecap="round">
+    <path d="M220 1010 C184 862 262 692 248 520 C242 440 250 392 250 356"/>
+    <path d="M566 1010 C600 870 510 744 548 608 C560 560 558 548 556 532"/>
+    <path d="M690 1010 C656 918 724 822 698 728"/>
+  </g>
+
+  <!-- leaves on stems -->
+  <use href="#gLeaf" fill="#C8FF00" stroke="#0B0B0C" stroke-width="8" transform="translate(248 832) rotate(48) scale(.9)"/>
+  <use href="#gLeaf" fill="#6A4CFF" stroke="#0B0B0C" stroke-width="8" transform="translate(548 792) rotate(-58) scale(.86)"/>
+  <use href="#gLeaf" fill="#2F5BFF" stroke="#0B0B0C" stroke-width="8" transform="translate(706 838) rotate(58) scale(.72)"/>
+  <path d="M236 760 L258 728 M238 698 L252 660 M226 636 L244 598" stroke="#0B0B0C" stroke-width="7" stroke-linecap="round"/>
+  <path d="M552 700 L540 660 M548 622 L552 586" stroke="#0B0B0C" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- flower left: violet petals + eye -->
+  <g transform="translate(250 350)">
+    <g stroke="#0B0B0C" stroke-width="10" stroke-linejoin="round">
+      <use href="#gPetalBig" fill="#6A4CFF"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(40)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(80)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(120)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(160)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(200)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(240)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(280)"/>
+      <use href="#gPetalBig" fill="#6A4CFF" transform="rotate(320)"/>
+    </g>
+    <circle r="104" fill="#F2EEE3" stroke="#0B0B0C" stroke-width="11"/>
+    <!-- lashes -->
+    <g stroke="#0B0B0C" stroke-width="7" stroke-linecap="round">
+      <path d="M-66 -66 L-86 -86"/><path d="M-28 -84 L-36 -112"/><path d="M28 -84 L36 -112"/><path d="M66 -66 L86 -86"/>
+    </g>
+    <!-- eye -->
+    <path d="M-78 0 C-44 -44 44 -44 78 0 C44 44 -44 44 -78 0 Z" fill="#F2EEE3" stroke="#0B0B0C" stroke-width="9" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="34" fill="#FF4D3A" stroke="#0B0B0C" stroke-width="8"/>
+    <circle cx="0" cy="0" r="14" fill="#0B0B0C"/>
+    <circle cx="-11" cy="-11" r="6" fill="#F2EEE3"/>
+    <path d="M-58 22 C-24 42 24 42 58 22" stroke="#C8FF00" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- flower right: acid petals + coral centre -->
+  <g transform="translate(556 516)">
+    <g stroke="#0B0B0C" stroke-width="10" stroke-linejoin="round">
+      <use href="#gPetalMid" fill="#C8FF00"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(45)"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(90)"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(135)"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(180)"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(225)"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(270)"/>
+      <use href="#gPetalMid" fill="#C8FF00" transform="rotate(315)"/>
+    </g>
+    <circle r="68" fill="#FF4D3A" stroke="#0B0B0C" stroke-width="10"/>
+    <circle r="68" fill="url(#gDots)" opacity=".55"/>
+    <circle r="34" fill="#0B0B0C"/>
+    <circle r="34" stroke="#F2EEE3" stroke-width="6" stroke-dasharray="2 11" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="11" fill="#C8FF00"/>
+  </g>
+
+  <!-- small coral flower bottom right -->
+  <g transform="translate(696 710) scale(.92)">
+    <g stroke="#0B0B0C" stroke-width="9" stroke-linejoin="round">
+      <use href="#gPetalSmall" fill="#FF4D3A" transform="rotate(0)"/>
+      <use href="#gPetalSmall" fill="#FF4D3A" transform="rotate(60)"/>
+      <use href="#gPetalSmall" fill="#FF4D3A" transform="rotate(120)"/>
+      <use href="#gPetalSmall" fill="#FF4D3A" transform="rotate(180)"/>
+      <use href="#gPetalSmall" fill="#FF4D3A" transform="rotate(240)"/>
+      <use href="#gPetalSmall" fill="#FF4D3A" transform="rotate(300)"/>
+    </g>
+    <circle r="32" fill="#C8FF00" stroke="#0B0B0C" stroke-width="9"/>
+    <circle r="11" fill="#0B0B0C"/>
+  </g>
+
+  <!-- snake -->
+  <g>
+    <path id="snakeBody" d="M78 922 C62 848 168 858 230 808 C296 754 246 694 336 704 C430 714 430 794 520 798 C612 802 680 792 668 722 C660 674 616 660 594 632" stroke="#0B0B0C" stroke-width="46" stroke-linecap="round"/>
+    <path d="M78 922 C62 848 168 858 230 808 C296 754 246 694 336 704 C430 714 430 794 520 798 C612 802 680 792 668 722 C660 674 616 660 594 632" stroke="#FF4D3A" stroke-width="30" stroke-linecap="round"/>
+    <path d="M78 922 C62 848 168 858 230 808 C296 754 246 694 336 704 C430 714 430 794 520 798 C612 802 680 792 668 722 C660 674 616 660 594 632" stroke="#F2EEE3" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 34" opacity=".9"/>
+    <!-- head -->
+    <g transform="translate(590 620) rotate(-124)">
+      <ellipse cx="16" cy="0" rx="50" ry="31" fill="#FF4D3A" stroke="#0B0B0C" stroke-width="10"/>
+      <circle cx="8" cy="-11" r="15" fill="#F2EEE3" stroke="#0B0B0C" stroke-width="6"/>
+      <ellipse cx="8" cy="-11" rx="3.5" ry="9" fill="#0B0B0C"/>
+      <circle cx="52" cy="-8" r="4" fill="#0B0B0C"/>
+      <path d="M60 6 L100 2 M100 2 L118 -10 M100 2 L120 16" stroke="#C8FF00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- berries -->
+  <g stroke="#0B0B0C" stroke-width="7">
+    <circle cx="404" cy="918" r="22" fill="#FF4D3A"/>
+    <circle cx="444" cy="946" r="16" fill="#6A4CFF"/>
+    <circle cx="378" cy="960" r="13" fill="#C8FF00"/>
+    <circle cx="152" cy="710" r="17" fill="#C8FF00"/>
+    <circle cx="128" cy="746" r="11" fill="#FF4D3A"/>
+  </g>
+  <path d="M406 900 C410 880 424 868 444 862" stroke="#C8FF00" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- foreground foliage -->
+  <path d="M-24 1000 C28 872 134 856 212 1000 Z" fill="#2F5BFF" stroke="#0B0B0C" stroke-width="10"/>
+  <path d="M116 1010 C130 936 156 902 186 894 M92 988 C100 930 128 894 158 878" stroke="#C8FF00" stroke-width="8" stroke-linecap="round"/>
+  <path d="M596 1000 C642 892 746 862 824 952 L824 1000 Z" fill="#6A4CFF" stroke="#0B0B0C" stroke-width="10"/>
+  <path d="M642 1000 C662 946 690 918 724 908" stroke="#0B0B0C" stroke-width="9" stroke-linecap="round"/>
+  <path d="M0 1000 L0 958 C48 966 92 984 128 1000 Z" fill="#C8FF00"/>
+  <use href="#gBolt" fill="#C8FF00" stroke="#0B0B0C" stroke-width="7" transform="translate(706 906) rotate(14) scale(1.05)"/>
+</svg>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Кедрик — иллюстратор и графический дизайнер | Ярко о глубоком</title>
+  <meta name="description" content="Портфолио Кедрик: иллюстратор и графический дизайнер. Постеры, принты, логотипы и арт под заказ. Ярко о том, что внутри.">
+  <meta name="theme-color" content="#0B0B0C">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://imbanagibator.github.io/kedrik-portfolio/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="https://imbanagibator.github.io/kedrik-portfolio/">
+  <meta property="og:title" content="Кедрик — ярко о глубоком">
+  <meta property="og:description" content="Иллюстратор и графический дизайнер. Постеры, принты, логотипы и арт под заказ.">
+  <meta property="og:image" content="https://imbanagibator.github.io/kedrik-portfolio/assets/img/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/playfair-italic-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/cover-eye.svg" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#stage">Перейти к портфолио</a>
+
+  <!-- плёнка зерна поверх всего -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ─────────────────────────── ПРЕЛОАДЕР ─────────────────────────── -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__bar">
+      <span>КЕДРИК<sup>®</sup></span>
+      <span>ПОРТФОЛИО / 2026</span>
+    </div>
+    <div class="loader__center">
+      <svg class="loader__eye" viewBox="0 0 400 250" fill="none" aria-hidden="true">
+        <path class="loader__draw" pathLength="1" d="M28 125 C92 44 308 44 372 125 C308 206 92 206 28 125 Z" stroke="#F2EEE3" stroke-width="5" stroke-linejoin="round"/>
+        <path class="loader__draw loader__draw--d1" pathLength="1" d="M46 118 C106 58 294 58 354 118" stroke="#C8FF00" stroke-width="4" stroke-linecap="round"/>
+        <circle class="loader__draw loader__draw--d2" pathLength="1" cx="200" cy="125" r="48" stroke="#C8FF00" stroke-width="5"/>
+        <path class="loader__draw loader__draw--d3" pathLength="1" d="M200 123 C204 112 218 112 224 121 C232 133 226 150 210 156 C188 164 164 150 158 126 C151 96 172 70 204 66 C246 61 284 92 287 134 C291 188 246 222 196 222 C132 223 78 182 72 126 C66 64 106 18 166 10" stroke="#FF4D3A" stroke-width="5" stroke-linecap="round"/>
+        <path class="loader__draw loader__draw--d4" pathLength="1" d="M140 76 L132 56 M200 62 L200 40 M260 76 L268 56" stroke="#F2EEE3" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div class="loader__title">
+        <span class="loader__loud">ЯРКО</span>
+        <span class="loader__soft">о глубоком</span>
+      </div>
+    </div>
+    <div class="loader__bottom">
+      <span class="loader__role">иллюстратор / графический дизайнер</span>
+      <div class="loader__progress"><i id="loaderBar"></i></div>
+      <span class="loader__pct" id="loaderPct">00</span>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────── СПИРАЛЬ ─────────────────────────── -->
+  <div class="spiral-view" id="spiralView" data-view="spiral" tabindex="-1">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage" id="stage" tabindex="-1">
+        <div class="spiral" id="spiral" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#cover" data-home aria-label="Кедрик — вернуться на обложку">
+        <span class="brand__name">КЕДРИК</span><span class="brand__reg">®</span>
+      </a>
+      <div class="topbar__meta" aria-hidden="true">
+        <span>иллюстратор / графический дизайнер</span>
+        <i></i>
+        <span>ярко о глубоком</span>
+      </div>
+      <div class="topbar__actions">
+        <button class="pill-btn" id="calmToggle" type="button" data-calm-toggle aria-label="Включить спокойную версию">
+          <span class="pill-btn__dot" aria-hidden="true"></span><span class="pill-btn__label">Спокойно</span>
+        </button>
+        <button class="pill-btn pill-btn--menu" id="menuBtn" type="button" aria-controls="menu" aria-expanded="false">
+          <span class="pill-btn__label">Меню</span>
+          <span class="pill-btn__burger" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="rail" id="rail" aria-label="Разделы портфолио">
+      <div class="rail__counter" aria-hidden="true">
+        <span id="counterCurrent">01</span><span class="rail__slash">/</span><span id="counterTotal">09</span>
+      </div>
+      <div class="rail__line" aria-hidden="true"></div>
+      <ol class="rail__dots" id="railDots"></ol>
+      <div class="rail__line rail__line--short" aria-hidden="true"></div>
+      <div class="rail__hint" aria-hidden="true">глубже <span>↓</span></div>
+    </nav>
+
+    <div class="stage-foot" aria-hidden="true">
+      <span class="stage-foot__keys"><kbd>↑</kbd><kbd>↓</kbd> или колесо мыши</span>
+      <span class="stage-foot__sep"></span>
+      <span class="stage-foot__label" id="stageLabel">Обложка</span>
+    </div>
+
+    <div class="mobile-bar" id="mobileBar" aria-hidden="true">
+      <span id="mobileCur">01</span>
+      <span id="mobileTotal">/ 09</span>
+      <div class="mobile-bar__track"><i id="mobileFill"></i></div>
+      <span class="mobile-bar__label" id="mobileLabel">Обложка</span>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────── СПОКОЙНАЯ ВЕРСИЯ ─────────────────────────── -->
+  <div class="calm-view" id="calmView" hidden></div>
+
+  <!-- ─────────────────────────── МЕНЮ ─────────────────────────── -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Меню" hidden>
+    <div class="menu__scrim" data-menu-close></div>
+    <div class="menu__panel">
+      <div class="menu__top">
+        <span>Меню · 09 экранов</span>
+        <button class="menu__close" type="button" data-menu-close data-cursor="link" aria-label="Закрыть меню">
+          <span>Закрыть</span>
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg>
+        </button>
+      </div>
+      <nav class="menu__nav" id="menuNav" aria-label="Навигация по портфолио"></nav>
+      <div class="menu__foot">
+        <a class="menu__link" href="https://www.instagram.com/kedric.illustr/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>
+        <button class="menu__calm" type="button" data-calm-toggle>Спокойная версия</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────── ГАЛЕРЕЯ ПРОЕКТА ─────────────────────────── -->
+  <div class="gallery" id="gallery" role="dialog" aria-modal="true" aria-labelledby="galleryTitle" hidden></div>
+
+  <!-- ─────────────────────────── КУРСОР ─────────────────────────── -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <noscript>
+    <div class="noscript">
+      <h1>Кедрик — ярко о глубоком</h1>
+      <p>Иллюстратор и графический дизайнер. Постеры, принты, логотипы и арт под заказ.</p>
+      <p>Для интерактивной версии включите JavaScript. Все работы и контакты — в <a href="https://www.instagram.com/kedric.illustr/">Instagram</a>.</p>
+    </div>
+  </noscript>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

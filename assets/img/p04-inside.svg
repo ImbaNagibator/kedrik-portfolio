@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <clipPath id="window">
+      <path d="M212 832 C204 744 290 690 400 692 C510 690 596 744 588 832 C580 924 504 982 400 984 C296 982 220 924 212 832 Z"/>
+    </clipPath>
+    <clipPath id="bustClip">
+      <path d="M120 1000 C122 860 216 734 352 704 L352 470 L448 470 L448 704 C584 734 678 860 680 1000 Z"/>
+    </clipPath>
+    <pattern id="boneDots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="3" fill="#F2EEE3" opacity=".38"/>
+    </pattern>
+    <pattern id="inkDots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#0B0B0C"/>
+    </pattern>
+    <pattern id="blueDots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.6" fill="#2148FF"/>
+    </pattern>
+    <path id="petal5" d="M0 0 C-22 -18 -24 -48 0 -66 C24 -48 22 -18 0 0 Z"/>
+    <path id="star4" d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z"/>
+    <path id="bird" d="M0 0 C18 -24 26 -12 28 2 C40 -18 66 -26 86 -12 C64 -10 46 6 40 26 C30 14 16 12 0 0 Z"/>
+  </defs>
+
+  <rect width="800" height="1000" fill="#F2EEE3"/>
+
+  <!-- background shapes -->
+  <circle cx="0" cy="0" r="212" fill="#FF4D3A"/>
+  <circle cx="0" cy="0" r="158" fill="none" stroke="#0B0B0C" stroke-width="3" stroke-dasharray="3 14" stroke-linecap="round"/>
+  <rect x="0" y="0" width="120" height="76" fill="url(#inkDots)" opacity=".5"/>
+
+  <circle cx="654" cy="128" r="112" fill="#2148FF"/>
+  <circle cx="654" cy="128" r="112" fill="url(#inkDots)" opacity=".25"/>
+  <circle cx="654" cy="128" r="140" stroke="#0B0B0C" stroke-width="3" stroke-dasharray="2 13" stroke-linecap="round"/>
+
+  <!-- floor rule -->
+  <path d="M64 912 L736 912" stroke="#0B0B0C" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <use href="#star4" fill="#C8FF00" transform="translate(92 196) scale(1.2)"/>
+  <use href="#star4" fill="#C8FF00" transform="translate(706 412) scale(.9)"/>
+  <use href="#star4" fill="#0B0B0C" transform="translate(120 528) scale(.75)"/>
+  <use href="#star4" fill="#FF4D3A" transform="translate(688 690) scale(1)"/>
+  <circle cx="708" cy="560" r="9" fill="#2148FF"/>
+  <circle cx="104" cy="760" r="12" fill="#C8FF00" stroke="#0B0B0C" stroke-width="5"/>
+  <circle cx="742" cy="806" r="7" fill="#FF4D3A"/>
+
+  <!-- offset print layer -->
+  <path d="M120 1000 C122 860 216 734 352 704 L352 470 L448 470 L448 704 C584 734 678 860 680 1000 Z" fill="#2148FF" transform="translate(12 10)"/>
+  <circle cx="400" cy="157" r="63" fill="#2148FF" transform="translate(12 10)"/>
+
+  <!-- thought trail leaving the body -->
+  <path d="M442 694 C540 646 596 574 566 468 C540 376 618 288 598 200" stroke="#0B0B0C" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"/>
+  <use href="#bird" fill="#0B0B0C" transform="translate(566 118) rotate(-12) scale(1.05)"/>
+
+  <!-- silhouette -->
+  <circle cx="400" cy="157" r="63" fill="#0B0B0C"/>
+  <path d="M356 150 C366 128 392 118 414 126" stroke="#C8FF00" stroke-width="7" stroke-linecap="round"/>
+  <path d="M282 340 C278 250 330 188 400 188 C470 188 522 250 518 340 C514 442 468 492 400 492 C332 492 286 442 282 340 Z" fill="#0B0B0C"/>
+  <path d="M120 1000 C122 860 216 734 352 704 L352 470 L448 470 L448 704 C584 734 678 860 680 1000 Z" fill="#0B0B0C"/>
+
+  <!-- halftone + quiet facial details -->
+  <g clip-path="url(#bustClip)">
+    <circle cx="118" cy="1010" r="190" fill="url(#boneDots)"/>
+    <circle cx="694" cy="1018" r="170" fill="url(#boneDots)"/>
+    <path d="M378 524 C390 542 410 542 422 524" stroke="#F2EEE3" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+    <path d="M436 338 C448 350 466 350 478 338" stroke="#F2EEE3" stroke-width="7" stroke-linecap="round"/>
+    <path d="M306 338 C318 350 336 350 348 338" stroke="#F2EEE3" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="474" cy="386" r="17" fill="#FF4D3A"/>
+    <circle cx="526" cy="386" r="11" fill="#C8FF00" stroke="#0B0B0C" stroke-width="4"/>
+  </g>
+
+  <!-- chest window: the inner world -->
+  <path d="M212 832 C204 744 290 690 400 692 C510 690 596 744 588 832 C580 924 504 982 400 984 C296 982 220 924 212 832 Z" fill="#F2EEE3"/>
+  <g clip-path="url(#window)">
+    <!-- sky scribbles -->
+    <path d="M258 760 C264 726 310 724 306 756 C302 782 264 786 252 758 C242 730 276 708 310 716 C338 722 350 740 380 732" stroke="#2148FF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M300 786 C326 774 346 780 366 790" stroke="#FF4D3A" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
+
+    <!-- sun -->
+    <g transform="translate(470 790)">
+      <g stroke="#0B0B0C" stroke-width="5" stroke-linecap="round">
+        <path d="M0 -48 L0 -66"/><path d="M34 -34 L47 -47"/><path d="M48 0 L66 0"/><path d="M34 34 L47 47"/>
+        <path d="M0 48 L0 66"/><path d="M-34 34 L-47 47"/><path d="M-48 0 L-66 0"/><path d="M-34 -34 L-47 -47"/>
+      </g>
+      <circle r="36" fill="#FF4D3A" stroke="#0B0B0C" stroke-width="7"/>
+      <circle r="17" fill="#C8FF00" stroke="#0B0B0C" stroke-width="5"/>
+    </g>
+
+    <!-- little house -->
+    <g transform="translate(300 838)">
+      <rect x="0" y="26" width="70" height="55" fill="#F2EEE3" stroke="#0B0B0C" stroke-width="7"/>
+      <path d="M-10 28 L35 -10 L80 28 Z" fill="#FF4D3A" stroke="#0B0B0C" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="12" y="46" width="16" height="18" fill="#C8FF00" stroke="#0B0B0C" stroke-width="5"/>
+      <rect x="42" y="44" width="18" height="37" fill="#2148FF" stroke="#0B0B0C" stroke-width="5"/>
+      <path d="M35 -10 L35 -34 L52 -34 L52 -2" fill="#0B0B0C"/>
+      <path d="M54 -42 C62 -50 72 -48 76 -40" stroke="#0B0B0C" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- flowers -->
+    <g>
+      <path d="M255 926 C252 886 262 850 258 814" stroke="#0B0B0C" stroke-width="6" stroke-linecap="round"/>
+      <path d="M258 870 C238 862 228 848 226 832 C246 834 260 848 258 870 Z" fill="#C8FF00" stroke="#0B0B0C" stroke-width="5"/>
+      <g transform="translate(258 800) scale(.78)" stroke="#0B0B0C" stroke-width="6">
+        <use href="#petal5" fill="#FF4D3A"/>
+        <use href="#petal5" fill="#FF4D3A" transform="rotate(60)"/>
+        <use href="#petal5" fill="#FF4D3A" transform="rotate(120)"/>
+        <use href="#petal5" fill="#FF4D3A" transform="rotate(180)"/>
+        <use href="#petal5" fill="#FF4D3A" transform="rotate(240)"/>
+        <use href="#petal5" fill="#FF4D3A" transform="rotate(300)"/>
+      </g>
+      <circle cx="258" cy="800" r="14" fill="#C8FF00" stroke="#0B0B0C" stroke-width="6"/>
+
+      <path d="M528 922 C540 884 520 856 534 822" stroke="#0B0B0C" stroke-width="6" stroke-linecap="round"/>
+      <path d="M532 876 C552 876 566 864 572 850 C552 848 536 858 532 876 Z" fill="#2148FF" stroke="#0B0B0C" stroke-width="5"/>
+      <g transform="translate(536 808) scale(.62)" stroke="#0B0B0C" stroke-width="7">
+        <use href="#petal5" fill="#C8FF00"/>
+        <use href="#petal5" fill="#C8FF00" transform="rotate(72)"/>
+        <use href="#petal5" fill="#C8FF00" transform="rotate(144)"/>
+        <use href="#petal5" fill="#C8FF00" transform="rotate(216)"/>
+        <use href="#petal5" fill="#C8FF00" transform="rotate(288)"/>
+      </g>
+      <circle cx="536" cy="808" r="12" fill="#FF4D3A" stroke="#0B0B0C" stroke-width="5"/>
+    </g>
+
+    <!-- birds, stars -->
+    <path d="M386 750 C394 740 402 740 408 748 C414 738 424 738 432 746" stroke="#0B0B0C" stroke-width="5" stroke-linecap="round"/>
+    <use href="#star4" fill="#2148FF" transform="translate(396 770) scale(.6)"/>
+    <use href="#star4" fill="#FF4D3A" transform="translate(550 762) scale(.55)"/>
+    <use href="#star4" fill="#0B0B0C" transform="translate(326 776) scale(.45)"/>
+
+    <!-- waves -->
+    <path d="M204 932 C250 904 292 950 342 932 C392 914 430 950 480 932 C530 914 566 944 606 924 L606 1000 L204 1000 Z" fill="#2148FF"/>
+    <path d="M204 954 C252 930 300 968 352 952 C404 936 442 970 492 952 C542 934 574 960 606 946 L606 1000 L204 1000 Z" fill="#C8FF00"/>
+    <path d="M204 972 C260 954 306 984 360 970 C414 956 458 988 512 970 C552 956 584 974 606 966 L606 1000 L204 1000 Z" fill="#0B0B0C"/>
+    <path d="M220 922 C260 902 300 938 344 922 C388 906 430 940 476 922 C520 904 560 930 598 914" stroke="#F2EEE3" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"/>
+  </g>
+  <path d="M212 832 C204 744 290 690 400 692 C510 690 596 744 588 832 C580 924 504 982 400 984 C296 982 220 924 212 832 Z" stroke="#0B0B0C" stroke-width="11" stroke-linejoin="round"/>
+
+  <!-- corner marks -->
+  <path d="M36 36 L36 86 M36 36 L86 36 M764 964 L764 914 M764 964 L714 964" stroke="#0B0B0C" stroke-width="3"/>
+  <circle cx="36" cy="964" r="9" fill="#F2EEE3" stroke="#0B0B0C" stroke-width="3"/>
+  <path d="M36 955 L36 973 M27 964 L45 964" stroke="#0B0B0C" stroke-width="3"/>
+</svg>
