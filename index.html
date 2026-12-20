@@ -32,17 +32,12 @@
   <!-- зерно поверх всей страницы -->
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- живой фон: база + чернильный прилив -->
+  <!-- живой фон: мрамор из пигментов, который непрерывно следует за скроллом -->
   <div class="atmosphere" id="atmosphere" aria-hidden="true">
-    <div class="atmosphere__base" id="atmoBase"></div>
+    <canvas class="atmosphere__canvas" id="atmoCanvas"></canvas>
     <div class="atmosphere__dots"></div>
-    <svg class="atmosphere__flood" id="atmoFlood" viewBox="0 0 1440 1000" preserveAspectRatio="none">
-      <g class="atmosphere__wave" id="atmoWave">
-        <path class="flood__back" d="M0 250 C 130 110 270 330 440 220 C 610 110 720 340 900 230 C 1080 120 1220 330 1440 200 L1440 1500 L0 1500 Z"/>
-        <path class="flood__front" d="M0 350 C 160 210 300 430 480 310 C 660 190 800 440 990 310 C 1180 180 1300 400 1440 300 L1440 1500 L0 1500 Z"/>
-      </g>
-    </svg>
   </div>
+  <canvas class="fx-aura" id="auraCanvas" aria-hidden="true"></canvas>
 
   <header class="topbar" id="topbar">
     <a class="brand" href="#hero" data-scroll="hero" aria-label="Кедрик — живая краска, наверх">
@@ -84,6 +79,9 @@
 
   <!-- галерея проекта -->
   <div class="gallery" id="gallery" role="dialog" aria-modal="true" aria-labelledby="galleryTitle" hidden></div>
+
+  <!-- брызги пигмента на каждый клик и касание -->
+  <canvas class="fx-splash" id="splashCanvas" aria-hidden="true"></canvas>
 
   <noscript>
     <div class="noscript">

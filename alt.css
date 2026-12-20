@@ -201,7 +201,13 @@ button { font: inherit; color: inherit; }
   background: var(--paper);
   pointer-events: none;
 }
-.atmosphere__base { position: absolute; inset: 0; background: var(--paper); }
+.atmosphere__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .atmosphere__dots {
   position: absolute;
   inset: 0;
@@ -218,17 +224,37 @@ button { font: inherit; color: inherit; }
   mix-blend-mode: soft-light;
   opacity: .55;
 }
-.atmosphere__flood {
+/* лёгкая дымка поверх мрамора, пока цвета перетекают: держит текст читаемым */
+.atmosphere::after {
+  content: '';
   position: absolute;
   inset: 0;
+  background: var(--bg-now);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s ease;
+}
+.atmosphere.is-marbling::after { opacity: .24; }
+
+/* аура пигмента позади контента и брызги поверх всего */
+.fx-aura {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  will-change: transform, opacity;
-  --flood-color: #101014;
+  display: block;
+  pointer-events: none;
 }
-.flood__front { fill: var(--flood-color); }
-.flood__back { fill: color-mix(in srgb, var(--flood-color) 66%, #ffffff); }
+.fx-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 650;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
 
 #page { position: relative; z-index: 1; }
 
@@ -253,11 +279,16 @@ button { font: inherit; color: inherit; }
 .brand {
   display: inline-flex;
   align-items: baseline;
-  gap: 9px;
-  color: inherit;
+  gap: 8px;
+  padding: 11px 16px 12px;
+  border-radius: 999px;
+  background: var(--fg-now);
+  color: var(--bg-now);
   text-decoration: none;
   line-height: 1;
   white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(16, 16, 20, .14);
+  transition: background-color .45s ease, color .45s ease;
 }
 .brand__name {
   font-family: var(--font-display);
@@ -269,7 +300,8 @@ button { font: inherit; color: inherit; }
   font-family: var(--font-hand);
   font-weight: 600;
   font-size: clamp(1.02rem, 1.45vw, 1.38rem);
-  color: var(--acc-now);
+  color: inherit;
+  opacity: .92;
   transform: rotate(-3deg);
   transition: color .45s ease;
 }
@@ -278,24 +310,36 @@ button { font: inherit; color: inherit; }
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fg-now) 16%, transparent);
+  background: color-mix(in srgb, var(--bg-now) 84%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--fg-now);
   font-size: clamp(.58rem, .68vw, .68rem);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: .14em;
   text-transform: uppercase;
   white-space: nowrap;
-  opacity: .88;
+  transition: background-color .45s ease, color .45s ease, border-color .45s ease;
 }
 .topbar__actions { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 20px); }
 .topbar__wet {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: .64rem;
-  font-weight: 600;
-  letter-spacing: .08em;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fg-now);
+  color: var(--bg-now);
+  font-size: .59rem;
+  font-weight: 700;
+  letter-spacing: .07em;
   text-transform: uppercase;
   white-space: nowrap;
-  opacity: 1;
+  transition: background-color .45s ease, color .45s ease;
 }
 .topbar__wet i {
   width: 8px;
@@ -318,17 +362,18 @@ button { font: inherit; color: inherit; }
   padding: 0 13px 0 18px;
   border: 1.5px solid currentColor;
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  background: var(--fg-now);
+  color: var(--bg-now);
   font-family: var(--font-body);
   font-size: .82rem;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color .3s, color .3s, transform .3s var(--ease-spring);
+  box-shadow: 0 3px 0 rgba(16, 16, 20, .14);
+  transition: background-color .45s ease, color .45s ease, transform .3s var(--ease-spring);
 }
-.menu-btn:hover { background: var(--fg-now); color: var(--bg-now); }
+.menu-btn:hover { background: var(--bg-now); color: var(--fg-now); }
 .menu-btn:active { transform: scale(.97); }
 .menu-btn__icon { display: flex; flex-direction: column; justify-content: space-between; width: 17px; height: 11px; }
 .menu-btn__icon i { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: width .3s var(--ease-out); }
@@ -985,7 +1030,8 @@ button { font: inherit; color: inherit; }
   background: var(--paper-2);
   color: #101014;
   box-shadow: 0 2px 0 rgba(0, 0, 0, .12), 0 24px 48px -18px rgba(0, 0, 0, .55), 12px 15px 0 rgba(16, 16, 20, .16);
-  transform: rotate(calc(-2.6deg + var(--p, 0) * 4.2deg)) translateY(calc((var(--p, 0) - .5) * -16px));
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(calc(-2.6deg + var(--p, 0) * 4.2deg)) translateY(calc((var(--p, 0) - .5) * -16px));
+  transition: transform .28s ease-out;
   will-change: transform;
   z-index: 2;
 }
@@ -1983,8 +2029,9 @@ button { font: inherit; color: inherit; }
   :root { --topbar-h: 64px; }
   .topbar { padding: 0 16px; height: 64px; }
   .topbar__wet { display: none; }
-  .brand__name { font-size: 1.06rem; }
-  .brand__sub { font-size: 1.06rem; }
+  .brand { padding: 9px 13px 10px; gap: 6px; }
+  .brand__name { font-size: 1.02rem; }
+  .brand__sub { font-size: 1.02rem; }
   .menu-btn { height: 40px; padding: 0 11px 0 15px; font-size: .78rem; gap: 8px; }
   .menu-btn__icon { width: 15px; height: 10px; }
 

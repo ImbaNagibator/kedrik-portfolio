@@ -32,8 +32,9 @@
     main: $('#main'),
     topbar: $('#topbar'),
     atmo: $('#atmosphere'),
-    atmoBase: $('#atmoBase'),
-    atmoFlood: $('#atmoFlood'),
+    atmoCanvas: $('#atmoCanvas'),
+    auraCanvas: $('#auraCanvas'),
+    splashCanvas: $('#splashCanvas'),
     menu: $('#menu'),
     menuBtn: $('#menuBtn'),
     menuNav: $('#menuNav'),
@@ -41,12 +42,13 @@
   };
 
   const state = {
-    atmo: { bg: '', fg: '', accent: '#2B46E0' },
-    atmoTarget: { bg: '', fg: '', accent: '#2B46E0' },
-    atmoToken: 0,
-    atmoAnim: null,
     lastScrollY: 0,
     currentSectionId: 'hero',
+    activeIdx: -1,
+    activePalette: null,
+    palettes: null,
+    auraColors: ['#2B46E0', '#F04A2A'],
+    scrollPulse: 0,
     acts: [],
     chapters: [],
     locks: 0,
@@ -442,92 +444,206 @@
     els.menuNav.innerHTML = menuTemplate();
   }
 
-  /* ───────────────────────────── АТМОСФЕРА / ПРИЛИВЫ ───────────────────────────── */
-  function setAtmoNow(fg, bg, accent) {
-    state.atmo = { bg, fg, accent: accent || '#2B46E0' };
-    els.atmoBase.style.backgroundColor = bg;
-    els.atmo.dataset.tone = isLight(bg) ? 'light' : 'dark';
-    html.style.setProperty('--bg-now', bg);
-    html.style.setProperty('--fg-now', fg);
-    html.style.setProperty('--acc-now', accent || '#2B46E0');
-    $$('#menuNav a').forEach((a) => a.classList.toggle('is-current', a.dataset.menuLink === state.currentSectionId));
-  }
-
-  function applyFloodAnim(fromY, toY, token, fg, bg, accent) {
-    els.atmoFlood.style.setProperty('--flood-color', bg);
-    els.atmoFlood.style.opacity = '1';
-    const anim = els.atmoFlood.animate(
-      [{ transform: `translateY(${fromY}%)` }, { transform: `translateY(${toY}%)` }],
-      { duration: 660, easing: 'cubic-bezier(.68, 0, .2, 1)', fill: 'forwards' }
-    );
-    state.atmoAnim = anim;
-    anim.finished.then(() => {
-      if (token !== state.atmoToken) return;
-      setAtmoNow(fg, bg, accent);
-      const fade = els.atmoFlood.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' });
-      state.atmoAnim = fade;
-      fade.finished.then(() => {
-        if (token !== state.atmoToken) return;
-        els.atmoFlood.style.opacity = '0';
-        els.atmoFlood.style.transform = '';
-        try { fade.cancel(); anim.cancel(); } catch (e) { /* noop */ }
-      }).catch(() => {});
-    }).catch(() => {});
-  }
-
-  function cancelFlood() {
-    if (state.atmoAnim) { try { state.atmoAnim.cancel(); } catch (e) { /* noop */ } state.atmoAnim = null; }
-    els.atmoFlood.getAnimations().forEach((a) => { try { a.cancel(); } catch (e) { /* noop */ } });
-    els.atmoFlood.style.opacity = '0';
-    els.atmoFlood.style.transform = '';
-  }
-
-  function transitionAtmo(fg, bg, accent, direction) {
-    if (!fg || !bg) return;
-    state.atmoTarget = { fg, bg, accent };
-    if (reduced || typeof els.atmoFlood.animate !== 'function') {
-      state.atmoToken++;
-      cancelFlood();
-      setAtmoNow(fg, bg, accent);
-      return;
+  /* ───────────────────────────── АТМОСФЕРА: ЖИДКИЙ МРАМОР ───────────────────────────── */
+  const NOISE_N = 64;
+  const NOISE_MASK = NOISE_N - 1;
+  const noiseTable = new Float32Array(NOISE_N * NOISE_N);
+  (() => {
+    let seed = 0x9e3779b9;
+    for (let i = 0; i < noiseTable.length; i++) {
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+      noiseTable[i] = (seed >>> 0) / 4294967295;
     }
-    const token = ++state.atmoToken;
-    els.atmoFlood.getAnimations().forEach((a) => { try { a.cancel(); } catch (e) { /* noop */ } });
-    const fromY = direction === 'up' ? -176 : 112;
-    applyFloodAnim(fromY, -30, token, fg, bg, accent);
+  })();
+
+  function noise2(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf);
+    const v = yf * yf * (3 - 2 * yf);
+    const x0 = xi & NOISE_MASK, x1 = (x0 + 1) & NOISE_MASK;
+    const yi0 = yi & NOISE_MASK, yi1 = (yi0 + 1) & NOISE_MASK;
+    const y0 = yi0 * NOISE_N, y1 = yi1 * NOISE_N;
+    const a = noiseTable[y0 + x0], b = noiseTable[y0 + x1], c = noiseTable[y1 + x0], d = noiseTable[y1 + x1];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   }
 
-  function updateAtmosphere(direction, opts = {}) {
-    const immediate = !!opts.immediate;
-    const line = window.innerHeight * 0.22;
-    let active = els.acts[0];
-    for (const el of els.acts) {
-      const r = el.getBoundingClientRect();
-      if (r.top <= line) active = el;
-      else break;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const bg = {
+    W: 0, H: 0, ctx: null, img: null,
+    pair: 0, t: 0, flow: 0, raf: 0, lastTick: 0, lastDraw: 0, flatKey: '', pulse: 0
+  };
+
+  function sizeAtmoCanvas() {
+    const vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
+    let W = finePointer ? 230 : 130;
+    let H = Math.max(60, Math.round(W * vh / vw));
+    const maxPx = finePointer ? 24000 : 10500;
+    if (W * H > maxPx) {
+      const k = Math.sqrt(maxPx / (W * H));
+      W = Math.max(80, Math.round(W * k));
+      H = Math.max(60, Math.round(H * k));
     }
-    if (!active) return;
-    state.currentSectionId = active.id;
-    const fg = active.dataset.atmoFg;
-    const bg = active.dataset.atmoBg;
-    const accent = active.dataset.atmoAccent || '#2B46E0';
-    if (bg !== state.atmoTarget.bg || fg !== state.atmoTarget.fg) {
-      if (immediate) {
-        state.atmoToken++;
-        cancelFlood();
-        state.atmoTarget = { fg, bg, accent };
-        setAtmoNow(fg, bg, accent);
-      } else {
-        transitionAtmo(fg, bg, accent, direction);
+    bg.W = W; bg.H = H;
+    els.atmoCanvas.width = W; els.atmoCanvas.height = H;
+    bg.ctx = els.atmoCanvas.getContext('2d');
+    bg.img = bg.ctx.createImageData(W, H);
+    bg.flatKey = '';
+  }
+
+  function paintFlat(palette) {
+    if (!bg.ctx || !palette) return;
+    if (bg.flatKey === palette.bg) return;
+    bg.flatKey = palette.bg;
+    bg.ctx.fillStyle = palette.bg;
+    bg.ctx.fillRect(0, 0, bg.W, bg.H);
+  }
+
+  // Жидкий мрамор: два пигмента и прожилки акцента, смешанные domain-warped шумом.
+  // Прогресс t приходит из скролла (0 — предыдущая глава, 1 — следующая), поэтому цвет
+  // никогда не «прыгает»: он непрерывно перетекает вместе с прокруткой.
+  function renderMarbling(pair, t, flow) {
+    const A = state.palettes[pair], B = state.palettes[pair + 1];
+    if (!A || !B) return;
+    const W = bg.W, H = bg.H, data = bg.img.data;
+    const a0 = A.bgRgb, b0 = B.bgRgb, c0 = B.accRgb;
+    const K = 0.44;
+    const tt = clamp(t, 0, 1);
+    const shift = tt * (1 + 2 * K) - K;
+    const span = 2 * K;
+    const veinAmp = 4 * tt * (1 - tt);
+    const aspect = W / H;
+    let idx = 0;
+    for (let y = 0; y < H; y++) {
+      const py = (y + 0.5) / H;
+      for (let x = 0; x < W; x++) {
+        const px = ((x + 0.5) / W) * aspect;
+        const w1 = noise2(px * 2.5 + flow * 0.11, py * 2.5 * aspect - flow * 0.07);
+        const w2 = noise2(px * 2.5 - flow * 0.08 + 17.3, py * 2.5 * aspect + flow * 0.09 + 5.1);
+        const n1 = noise2(px * 3.6 + w1 * 2.1 + flow * 0.14, py * 3.6 * aspect + w2 * 2.1 - flow * 0.12);
+        const n2 = noise2(px * 6.8 - w2 * 1.7 - flow * 0.17 + 3.7, py * 6.8 * aspect + w1 * 1.7 + flow * 0.15 + 8.2);
+        const n = n1 * 0.68 + n2 * 0.32;
+        let a = shift + (n - 0.5) * span;
+        a = a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+        const ridge = 1 - Math.abs(2 * n - 1);
+        let vein = (Math.pow(ridge, 7) * 1.15 + Math.pow(1 - Math.abs(2 * n2 - 1), 5) * 0.28) * veinAmp;
+        let r = a0.r + (b0.r - a0.r) * a;
+        let g = a0.g + (b0.g - a0.g) * a;
+        let b = a0.b + (b0.b - a0.b) * a;
+        if (vein > 0.004) {
+          vein = vein > 1 ? 1 : vein;
+          r += (c0.r - r) * vein; g += (c0.g - g) * vein; b += (c0.b - b) * vein;
+        }
+        data[idx++] = r; data[idx++] = g; data[idx++] = b; data[idx++] = 255;
       }
     }
-    // хэш текущей главы (не трогаем при открытой галерее/меню)
+    bg.ctx.putImageData(bg.img, 0, 0);
+    bg.flatKey = '';
+  }
+
+  function atmoTick(now) {
+    bg.raf = 0;
+    const A = state.palettes[bg.pair], B = state.palettes[bg.pair + 1];
+    if (!A || !B) return;
+    const active = bg.t > 0.003 && bg.t < 0.997 && A.bg !== B.bg;
+    if (!active) { paintFlat(bg.t >= 0.5 ? B : A); return; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - (bg.lastTick || now)) / 1000));
+    bg.lastTick = now;
+    bg.flow += dt * (0.62 + bg.pulse * 1.1);
+    bg.pulse *= Math.pow(0.04, dt);
+    if (now - bg.lastDraw >= (finePointer ? 31 : 46)) {
+      bg.lastDraw = now;
+      renderMarbling(bg.pair, bg.t, bg.flow);
+    }
+    bg.raf = requestAnimationFrame(atmoTick);
+  }
+
+  function startAtmo() {
+    if (bg.raf) return;
+    bg.lastTick = performance.now();
+    bg.lastDraw = 0;
+    bg.raf = requestAnimationFrame(atmoTick);
+  }
+
+  function stopAtmo() {
+    if (bg.raf) cancelAnimationFrame(bg.raf);
+    bg.raf = 0;
+  }
+
+  function buildPalettes() {
+    state.palettes = els.acts.map((act) => ({
+      id: act.id,
+      bg: act.dataset.atmoBg,
+      fg: act.dataset.atmoFg,
+      accent: act.dataset.atmoAccent || '#2B46E0',
+      bgRgb: hexToRgb(act.dataset.atmoBg),
+      fgRgb: hexToRgb(act.dataset.atmoFg),
+      accRgb: hexToRgb(act.dataset.atmoAccent || '#2B46E0')
+    }));
+  }
+
+  function auraColorsFor(palette) {
+    const second = ['#F04A2A', '#2B46E0', '#F2C14E'].find((c) => {
+      const x = hexToRgb(c), b = palette.bgRgb, f = palette.fgRgb;
+      return Math.hypot(x.r - b.r, x.g - b.g, x.b - b.b) > 120 &&
+             Math.hypot(x.r - f.r, x.g - f.g, x.b - f.b) > 120;
+    }) || palette.accent;
+    return [palette.accent, second];
+  }
+
+  function setActivePalette(index) {
+    if (index === state.activeIdx) return;
+    const p = state.palettes[clamp(index, 0, state.palettes.length - 1)];
+    if (!p) return;
+    state.activeIdx = index;
+    state.activePalette = p;
+    state.auraColors = auraColorsFor(p);
+    html.style.setProperty('--bg-now', p.bg);
+    html.style.setProperty('--fg-now', p.fg);
+    html.style.setProperty('--acc-now', p.accent);
+    els.atmo.dataset.tone = isLight(p.bg) ? 'light' : 'dark';
+    state.currentSectionId = p.id;
     if (!state.galleryOpen && !state.menuOpen) {
-      const target = '#' + active.id;
+      const target = '#' + p.id;
       if (location.hash !== target) {
         try { history.replaceState(null, '', target); } catch (e) { /* noop */ }
       }
     }
+  }
+
+  // Прогресс перехода = то, насколько следующая глава уже въехала в экран.
+  // 0 — фон предыдущей главы, 1 — фон следующей. Между ними — жидкий мрамор.
+  function computeMix() {
+    const vh = Math.max(1, window.innerHeight);
+    const start = vh * 0.52;
+    const end = vh * 0.06;
+    const count = els.acts.length;
+    let pair = 0, t = 0, found = false;
+    for (let i = 0; i < count - 1; i++) {
+      const top = els.acts[i + 1].getBoundingClientRect().top;
+      if (top > start) { pair = i; t = 0; found = true; break; }
+      if (top > end) { pair = i; t = clamp((start - top) / (start - end), 0, 1); found = true; break; }
+    }
+    if (!found) { pair = count - 2; t = 1; }
+    return { pair, t };
+  }
+
+  function updateBackground(immediate = false) {
+    if (!state.palettes) return;
+    const mix = computeMix();
+    bg.pair = clamp(mix.pair, 0, state.palettes.length - 2);
+    bg.t = mix.t;
+    const A = state.palettes[bg.pair], B = state.palettes[bg.pair + 1];
+    setActivePalette(bg.t >= 0.5 ? bg.pair + 1 : bg.pair);
+    if (immediate || reduced || !A || !B || A.bg === B.bg || bg.t <= 0.003 || bg.t >= 0.997) {
+      stopAtmo();
+      els.atmo.classList.remove('is-marbling');
+      paintFlat(bg.t >= 0.5 ? B : A);
+      return;
+    }
+    bg.flatKey = '';
+    els.atmo.classList.add('is-marbling');
+    startAtmo();
   }
 
   /* ───────────────────────────── СКРОЛЛ ───────────────────────────── */
@@ -537,8 +653,9 @@
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
       const y = window.scrollY;
-      const dir = y >= state.lastScrollY ? 'down' : 'up';
-      updateAtmosphere(dir);
+      state.scrollPulse = clamp(Math.abs(y - state.lastScrollY) / 70, 0, 1);
+      bg.pulse = Math.max(bg.pulse, state.scrollPulse);
+      updateBackground();
       updateChapterProgress();
       // лёгкий параллакс обложки
       const heroArt = $('.hero__art', els.page);
@@ -655,6 +772,19 @@
       const el = e.target.closest('[data-wave]');
       if (el) triggerWave(el);
     }, { passive: true });
+    // заголовок «оживает» сам, как только въехал в экран — одинаково на телефоне и ноутбуке
+    if ('IntersectionObserver' in window) {
+      const waveIO = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            triggerWave(en.target);
+            waveIO.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.4 });
+      $$('[data-wave]', els.page).forEach((el) => waveIO.observe(el));
+      state.pageObservers.push(waveIO);
+    }
   }
 
   /* ───────────────────────────── ЖИВОЙ ХОЛСТ (HERO) ───────────────────────────── */
@@ -871,6 +1001,8 @@
     const loupe = $('.loupe', stage);
     if (loupe) loupe.classList.remove('is-on');
     stage.classList.remove('is-loupe-on');
+    const sheet = $('.art-sheet', stage);
+    if (sheet) { sheet.style.removeProperty('--rx'); sheet.style.removeProperty('--ry'); }
   }
 
   function updateLoupe(stage, clientX, clientY, pointerType) {
@@ -901,6 +1033,18 @@
     loupe.style.transform = `translate3d(${(cx - size / 2).toFixed(1)}px, ${(cy - size / 2).toFixed(1)}px, 0)`;
     loupe.classList.add('is-on');
     stage.classList.add('is-loupe-on');
+    // лёгкий 3D-наклон листа к курсору (только мышь; на касании лист не наклоняем)
+    const sheet = $('.art-sheet', stage);
+    if (sheet) {
+      if (pointerType === 'touch') {
+        sheet.style.removeProperty('--rx'); sheet.style.removeProperty('--ry');
+      } else {
+        const nx = clamp(lx / r.width, 0, 1) - 0.5;
+        const ny = clamp(ly / r.height, 0, 1) - 0.5;
+        sheet.style.setProperty('--rx', (-ny * 7).toFixed(2) + 'deg');
+        sheet.style.setProperty('--ry', (nx * 9).toFixed(2) + 'deg');
+      }
+    }
     const unit = stage.closest('[data-art-unit]');
     const hint = unit ? $('.art-hint', unit) : null;
     if (hint) hint.classList.add('is-hidden');
@@ -1348,9 +1492,247 @@
     if (typeof MQ_REDUCED.addEventListener === 'function') MQ_REDUCED.addEventListener('change', onReducedChange);
 
     window.addEventListener('resize', () => {
-      // пересчитываем прогресс глав и, при необходимости, текущую атмосферу
-      onScroll();
+      sizeAtmoCanvas();
+      updateBackground(true);
+      if (!reduced) {
+        sizeAura();
+        sizeSplash(true);
+      }
+      updateChapterProgress();
     }, { passive: true });
+  }
+
+  /* ───────────────────────────── БРЫЗГИ ПИГМЕНТА (КЛИК / КАСАНИЕ) ───────────────────────────── */
+  const SPLASH_COLORS = ['#2B46E0', '#F04A2A', '#F2C14E', '#0B6B50', '#8F1D3B', '#101014', '#EFE8DA'];
+  const splash = { ctx: null, W: 0, H: 0, canvasW: 0, canvasH: 0, parts: [], splats: [], raf: 0, last: 0 };
+
+  function pickSplashColors() {
+    const p = state.activePalette;
+    const bgc = p ? p.bgRgb : { r: 239, g: 232, b: 218 };
+    const cands = SPLASH_COLORS.filter((c) => {
+      const x = hexToRgb(c);
+      return Math.hypot(x.r - bgc.r, x.g - bgc.g, x.b - bgc.b) > 150;
+    });
+    for (let i = cands.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = cands[i]; cands[i] = cands[j]; cands[j] = tmp;
+    }
+    return cands.length ? cands.slice(0, 3) : ['#F04A2A', '#F2C14E', '#2B46E0'];
+  }
+
+  function sizeSplash(forceClear = false) {
+    if (!els.splashCanvas) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (pw !== splash.canvasW || ph !== splash.canvasH || forceClear) {
+      els.splashCanvas.width = pw;
+      els.splashCanvas.height = ph;
+      splash.canvasW = pw; splash.canvasH = ph;
+      splash.ctx = els.splashCanvas.getContext('2d');
+      if (splash.ctx) splash.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      splash.parts = []; splash.splats = [];
+      if (splash.ctx) splash.ctx.clearRect(0, 0, w, h);
+    }
+    if (!splash.ctx) splash.ctx = els.splashCanvas.getContext('2d');
+    splash.W = w; splash.H = h;
+  }
+
+  function drawBlob(ctx, x, y, r, seed, angle, squash = 1) {
+    const lobes = 9;
+    ctx.beginPath();
+    for (let i = 0; i <= lobes; i++) {
+      const a = (i / lobes) * Math.PI * 2;
+      const wob = 0.82 + 0.19 * Math.sin(a * 3 + seed * 5.1) + 0.09 * Math.cos(a * 5 + seed * 2.7);
+      const lx = Math.cos(a) * r * wob * squash;
+      const ly = Math.sin(a) * r * wob;
+      const px = x + lx * Math.cos(angle) - ly * Math.sin(angle);
+      const py = y + lx * Math.sin(angle) + ly * Math.cos(angle);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function spawnSplash(x, y, touch = false) {
+    if (reduced || !els.splashCanvas) return;
+    if (!splash.ctx) sizeSplash();
+    if (!splash.ctx) return;
+    const colors = pickSplashColors();
+    splash.splats.push({
+      x, y, r: (touch ? 22 : 30) + Math.random() * 10,
+      color: colors[colors.length - 1], seed: Math.random() * 10, angle: Math.random() * 6.28,
+      age: 0, life: 0.56
+    });
+    const n = touch ? 11 : 16;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+      const speed = (touch ? 115 : 150) + Math.random() * (touch ? 350 : 460);
+      splash.parts.push({
+        x: x + Math.cos(a) * 7, y: y + Math.sin(a) * 7,
+        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - (55 + Math.random() * 95),
+        r: 3 + Math.random() * Math.random() * 15,
+        color: colors[i % colors.length],
+        seed: Math.random() * 20, angle: Math.random() * 6.28, spin: (Math.random() - 0.5) * 7,
+        age: 0, life: 0.72 + Math.random() * 0.6
+      });
+    }
+    splash.last = performance.now();
+    if (!splash.raf) splash.raf = requestAnimationFrame(splashTick);
+  }
+
+  function splashTick(now) {
+    splash.raf = 0;
+    if (!splash.ctx) return;
+    const dt = Math.min(0.036, Math.max(0.001, (now - (splash.last || now)) / 1000));
+    splash.last = now;
+    const ctx = splash.ctx;
+    ctx.clearRect(0, 0, splash.W, splash.H);
+    const drag = Math.pow(0.05, dt);
+    let alive = 0;
+    for (const s of splash.splats) {
+      s.age += dt;
+      const f = s.age / s.life;
+      if (f >= 1) continue;
+      alive++;
+      const ease = 1 - Math.pow(1 - f, 3);
+      ctx.globalAlpha = Math.pow(1 - f, 1.5) * 0.92;
+      ctx.fillStyle = s.color;
+      drawBlob(ctx, s.x, s.y, s.r * (0.45 + 0.95 * ease), s.seed, s.angle, 1);
+    }
+    const next = [];
+    for (const pt of splash.parts) {
+      pt.age += dt;
+      const f = pt.age / pt.life;
+      if (f >= 1) continue;
+      alive++;
+      pt.vx *= drag;
+      pt.vy = pt.vy * drag + 1080 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.angle += pt.spin * dt;
+      ctx.globalAlpha = Math.min(1, (1 - f) * 2.4) * 0.96;
+      ctx.fillStyle = pt.color;
+      drawBlob(ctx, pt.x, pt.y, pt.r, pt.seed, pt.angle, 1 + Math.min(0.85, Math.abs(pt.vx) / 700));
+      next.push(pt);
+    }
+    splash.parts = next;
+    splash.splats = splash.splats.filter((s) => s.age < s.life);
+    ctx.globalAlpha = 1;
+    if (alive > 0) {
+      splash.raf = requestAnimationFrame(splashTick);
+    } else {
+      ctx.clearRect(0, 0, splash.W, splash.H);
+    }
+  }
+
+  function initSplash() {
+    if (!els.splashCanvas) return;
+    sizeSplash();
+    if (reduced) { els.splashCanvas.style.display = 'none'; return; }
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (state.galleryOpen || state.menuOpen) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('[data-paint-canvas]')) return;
+      spawnSplash(e.clientX, e.clientY, e.pointerType === 'touch');
+    }, { capture: true, passive: true });
+  }
+
+  /* ───────────────────────────── АУРА ПИГМЕНТА ЗА КОНТЕНТОМ ───────────────────────────── */
+  const aura = { ctx: null, W: 0, H: 0, blobs: [], target: { x: 0, y: 0, on: false }, alpha: 0, raf: 0, last: 0, moved: false };
+
+  function sizeAura() {
+    if (!els.auraCanvas) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    els.auraCanvas.width = Math.round(w * dpr);
+    els.auraCanvas.height = Math.round(h * dpr);
+    aura.ctx = els.auraCanvas.getContext('2d');
+    if (aura.ctx) aura.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    aura.W = w; aura.H = h;
+    if (!aura.blobs.length) {
+      const radii = [105, 132, 92, 150, 82];
+      const lags = [0.16, 0.11, 0.085, 0.06, 0.045];
+      const oxs = [-34, 42, -68, 78, -12];
+      const oys = [-30, 32, 46, -52, 74];
+      for (let i = 0; i < 5; i++) {
+        aura.blobs.push({ x: w / 2 + oxs[i], y: h * 0.45 + oys[i], r: radii[i], lag: lags[i], ox: oxs[i], oy: oys[i], ci: i % 2 });
+      }
+    }
+  }
+
+  function drawAura(dt) {
+    const ctx = aura.ctx;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, aura.W, aura.H);
+    const colors = state.auraColors || ['#2B46E0', '#F04A2A'];
+    const kBase = Math.max(0.5, dt * 60);
+    for (const b of aura.blobs) {
+      const k = 1 - Math.pow(1 - b.lag, kBase);
+      b.x += (aura.target.x + b.ox - b.x) * k;
+      b.y += (aura.target.y + b.oy - b.y) * k;
+      const c = hexToRgb(colors[b.ci % colors.length]);
+      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      g.addColorStop(0, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (0.52 * aura.alpha).toFixed(3) + ')');
+      g.addColorStop(0.5, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (0.24 * aura.alpha).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function auraTick(now) {
+    aura.raf = 0;
+    const dt = Math.min(0.05, Math.max(0.001, (now - (aura.last || now)) / 1000));
+    aura.last = now;
+    if (state.galleryOpen || state.menuOpen) aura.target.on = false;
+    if (!aura.target.on) {
+      aura.alpha = Math.max(0, aura.alpha - dt / 0.45);
+      if (aura.alpha <= 0.005) {
+        if (aura.ctx) aura.ctx.clearRect(0, 0, aura.W, aura.H);
+        aura.moved = false;
+        return;
+      }
+    } else {
+      aura.alpha = Math.min(1, aura.alpha + dt / 0.22);
+    }
+    drawAura(dt);
+    let settled = true;
+    for (const b of aura.blobs) {
+      if (Math.abs((aura.target.x + b.ox) - b.x) + Math.abs((aura.target.y + b.oy) - b.y) > 0.6) { settled = false; break; }
+    }
+    if (settled && aura.target.on && aura.alpha >= 0.995 && !aura.moved) return;
+    aura.moved = false;
+    aura.raf = requestAnimationFrame(auraTick);
+  }
+
+  function kickAura(x, y) {
+    aura.target.x = x; aura.target.y = y; aura.target.on = true; aura.moved = true;
+    if (reduced) return;
+    if (!aura.raf) {
+      aura.last = performance.now();
+      aura.raf = requestAnimationFrame(auraTick);
+    }
+  }
+
+  function initAura() {
+    if (!els.auraCanvas) return;
+    if (reduced) { els.auraCanvas.style.display = 'none'; return; }
+    sizeAura();
+    aura.target.x = window.innerWidth / 2;
+    aura.target.y = window.innerHeight * 0.45;
+    aura.blobs.forEach((b) => { b.x = aura.target.x + b.ox; b.y = aura.target.y + b.oy; });
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && !e.isPrimary) return;
+      kickAura(e.clientX, e.clientY);
+    }, { passive: true });
+    window.addEventListener('pointerdown', (e) => kickAura(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') aura.target.on = false; }, { passive: true });
+    window.addEventListener('pointercancel', () => { aura.target.on = false; }, { passive: true });
+    document.addEventListener('pointerleave', () => { aura.target.on = false; }, { passive: true });
   }
 
   /* ───────────────────────────── СТАРТ ───────────────────────────── */
@@ -1359,16 +1741,16 @@
     const route = parseHash();
 
     renderPage();
-    // начальная атмосфера — бумага
-    state.atmoTarget = { fg: '#101014', bg: '#EFE8DA', accent: '#2B46E0' };
-    setAtmoNow('#101014', '#EFE8DA', '#2B46E0');
-    cancelFlood();
+    buildPalettes();
+    sizeAtmoCanvas();
 
     observePage();
     initWaveType();
     initPaintZone();
     initMixer();
     initArtInteractions();
+    initAura();
+    initSplash();
     bindEvents();
 
     const goToSectionInstantly = (id) => {
@@ -1376,20 +1758,22 @@
       if (!el) return;
       const top = id === 'hero' ? 0 : el.getBoundingClientRect().top + window.scrollY;
       window.scrollTo(0, top);
-      updateAtmosphere('down', { immediate: true });
+      updateBackground(true);
       updateChapterProgress();
     };
 
     if (route.type === 'section' && route.id !== 'hero') {
+      updateBackground(true);
       requestAnimationFrame(() => goToSectionInstantly(route.id));
     } else if (route.type === 'gallery') {
       const p = WET.projects[route.index];
+      updateBackground(true);
       requestAnimationFrame(() => {
         goToSectionInstantly(p.id);
         openGallery(route.index, { fromHistory: true, trigger: null, instant: true });
       });
     } else {
-      updateAtmosphere('down');
+      updateBackground(true);
       updateChapterProgress();
     }
 
