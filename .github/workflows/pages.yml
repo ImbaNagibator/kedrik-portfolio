@@ -1,4 +1,4 @@
-name: Deploy portfolio
+name: Deploy portfolio (main + alt)
 
 on:
   push:
@@ -16,24 +16,42 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to GitHub Pages
+    name: Deploy main and alt to GitHub Pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v7
+        with:
+          path: _site
 
-      - name: Verify site files
+      - name: Checkout alt-living-paint
+        uses: actions/checkout@v7
+        with:
+          ref: alt-living-paint
+          path: _site/alt
+        continue-on-error: true
+
+      - name: Assemble static site
         run: |
-          test -f index.html
-          test -f styles.css
-          test -f app.js
-          test -f content.js
-          test -f assets/img/cover-eye.svg
-          test -f assets/img/p01.jpg
-          echo "Static site is ready to deploy"
+          rm -rf _site/.git _site/.github
+          test -f _site/index.html
+          test -f _site/styles.css
+          test -f _site/app.js
+          test -f _site/content.js
+          test -f _site/assets/img/cover-eye.svg
+          if [ -f _site/alt/index.html ]; then
+            rm -rf _site/alt/.git _site/alt/.github
+            test -f _site/alt/alt.css
+            test -f _site/alt/alt.js
+            test -f _site/alt/alt-content.js
+            echo "Alt version included at /alt/"
+          else
+            echo "Alt branch not available, deploying main only"
+            rm -rf _site/alt
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
@@ -41,7 +59,7 @@ jobs:
       - name: Upload static site
         uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

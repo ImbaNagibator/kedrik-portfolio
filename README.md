@@ -4,6 +4,7 @@
 Статичный сайт без сборки и зависимостей: HTML + CSS + vanilla JS.
 
 **Онлайн:** <https://imbanagibator.github.io/kedrik-portfolio/>  
+**Альтернативная версия «Живая краска»:** <https://imbanagibator.github.io/kedrik-portfolio/alt/> (ветка `alt-living-paint`)  
 **Репозиторий:** <https://github.com/ImbaNagibator/kedrik-portfolio>
 
 Для локального просмотра нужен сервер (см. «Запуск»).
