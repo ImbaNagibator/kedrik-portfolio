@@ -33,7 +33,6 @@
     topbar: $('#topbar'),
     atmo: $('#atmosphere'),
     atmoCanvas: $('#atmoCanvas'),
-    auraCanvas: $('#auraCanvas'),
     splashCanvas: $('#splashCanvas'),
     menu: $('#menu'),
     menuBtn: $('#menuBtn'),
@@ -130,6 +129,21 @@
   const ARROW_CURVE = `<svg viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22 C 16 4, 36 4, 54 22"/><path d="M44 12 L55 23 L59 8"/></svg>`;
   const ARROW_CURVE_2 = `<svg viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 C 20 2, 36 8, 52 24"/><path d="M40 23 L53 25 L50 12"/></svg>`;
 
+  // Волна-«обрез» — верхний край листа, которым следующая глава накрывает предыдущую.
+  function ripSvg() {
+    return `<svg class="sheet-rip" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="sheet-rip__body" d="M0 96 L0 62 C 110 24 230 80 370 54 C 510 28 640 86 790 52 C 940 18 1070 78 1210 50 C 1320 28 1390 50 1440 40 L1440 96 Z"/>
+      <path class="sheet-rip__lip" d="M0 62 C 110 24 230 80 370 54 C 510 28 640 86 790 52 C 940 18 1070 78 1210 50 C 1320 28 1390 50 1440 40" fill="none" vector-effect="non-scaling-stroke"/>
+      <g class="sheet-rip__drips">
+        <path d="M352 54 c 9 2 13 8 12 16 c -1 9 -9 13 -17 8 c -7 -5 -7 -14 -3 -19 c 2 -4 5 -5 8 -5 z"/>
+        <path d="M772 53 c 11 2 15 9 13 20 c -2 11 -12 16 -22 10 c -9 -6 -9 -17 -4 -24 c 3 -5 8 -6 13 -6 z"/>
+        <path d="M1196 51 c 8 2 11 6 10 13 c -1 7 -8 11 -15 7 c -6 -4 -6 -12 -3 -16 c 2 -3 5 -4 8 -4 z"/>
+      </g>
+    </svg>`;
+  }
+  // Аура пигмента теперь живёт внутри каждого листа (чтобы быть видимой на непрозрачных главах).
+  const GLOW_HTML = `<span class="sheet-glow" aria-hidden="true"><i></i><i></i></span>`;
+
   function artUnitHtml(p, opts = {}) {
     const { prefix = 'm', gallery = false } = opts;
     const id = p.id + (gallery ? '-g' : '');
@@ -159,7 +173,8 @@
   function heroTemplate() {
     const h = WET.hero;
     return `
-    <section class="hero act" id="hero" data-atmo-bg="#EFE8DA" data-atmo-fg="#101014" data-atmo-accent="#2B46E0" aria-labelledby="heroTitle">
+    <section class="hero act" id="hero" data-atmo-bg="#EFE8DA" data-atmo-fg="#101014" data-atmo-accent="#2B46E0" aria-labelledby="heroTitle" style="--bg:#EFE8DA;--fg:#101014;--accent:#2B46E0;">
+      ${GLOW_HTML}
       <div class="hero__inner">
         <div class="hero__copy">
           <p class="kicker"><i aria-hidden="true"></i>${esc(h.kicker)}</p>
@@ -206,7 +221,8 @@
     }).join('');
     const notes = m.notes || [];
     return `
-    <section class="manifest act" id="manifest" data-atmo-bg="#EFE8DA" data-atmo-fg="#101014" data-atmo-accent="#2B46E0" aria-labelledby="manifestTitle">
+    <section class="manifest act" id="manifest" data-atmo-bg="#EFE8DA" data-atmo-fg="#101014" data-atmo-accent="#2B46E0" aria-labelledby="manifestTitle" style="--bg:#EFE8DA;--fg:#101014;--accent:#2B46E0;">
+      ${ripSvg()}${GLOW_HTML}
       <div class="manifest__inner">
         <div class="manifest__head">
           <p class="kicker"><i aria-hidden="true"></i>${esc(m.kicker)}</p>
@@ -244,6 +260,8 @@
       aria-labelledby="${esc(p.id)}Title"
       style="--bg:${esc(t.bg)};--fg:${esc(t.fg)};--accent:${esc(t.accent)};--accent-ink:${esc(t.accentInk)};">
       <div class="chapter__stage">
+        ${ripSvg()}${GLOW_HTML}
+        <span class="chapter__ghost" aria-hidden="true">${esc(p.num)}</span>
         <div class="chapter__inner">
           <div class="chapter__copy">
             <div class="chapter__meta">
@@ -282,7 +300,8 @@
       return `<span>${esc(line)}</span>`;
     }).join('');
     return `
-    <section class="final act" id="final" data-atmo-bg="#EFE8DA" data-atmo-fg="#101014" data-atmo-accent="#F04A2A" aria-labelledby="finalTitle">
+    <section class="final act" id="final" data-atmo-bg="#EFE8DA" data-atmo-fg="#101014" data-atmo-accent="#F04A2A" aria-labelledby="finalTitle" style="--bg:#EFE8DA;--fg:#101014;--accent:#F04A2A;">
+      ${ripSvg()}${GLOW_HTML}
       <div class="final__inner">
         <div class="final__head">
           <div>
@@ -438,10 +457,26 @@
 
   /* ───────────────────────────── РЕНДЕР СТРАНИЦЫ ───────────────────────────── */
   function renderPage() {
-    els.page.innerHTML = heroTemplate() + manifestTemplate() + WET.projects.map(chapterTemplate).join('') + finalTemplate();
+    els.page.innerHTML =
+      '<div class="hero-wrap">' + heroTemplate() + '</div>' +
+      '<div class="manifest-wrap">' + manifestTemplate() + '</div>' +
+      WET.projects.map(chapterTemplate).join('') +
+      finalTemplate();
     els.acts = $$('.act', els.page);
     els.chapters = $$('.chapter', els.page);
     els.menuNav.innerHTML = menuTemplate();
+    applyGlowColors();
+  }
+
+  function applyGlowColors() {
+    els.acts.forEach((act) => {
+      const bg = act.dataset.atmoBg || '#EFE8DA';
+      const fg = act.dataset.atmoFg || '#101014';
+      const accent = act.dataset.atmoAccent || '#2B46E0';
+      const pal = { bg, fg, accent, bgRgb: hexToRgb(bg), fgRgb: hexToRgb(fg), accRgb: hexToRgb(accent) };
+      const cols = auraColorsFor(pal) || [accent, '#F04A2A'];
+      act.style.setProperty('--glow2', cols[1] || '#F04A2A');
+    });
   }
 
   /* ───────────────────────────── АТМОСФЕРА: ЖИДКИЙ МРАМОР ───────────────────────────── */
@@ -655,6 +690,7 @@
       const y = window.scrollY;
       state.scrollPulse = clamp(Math.abs(y - state.lastScrollY) / 70, 0, 1);
       bg.pulse = Math.max(bg.pulse, state.scrollPulse);
+      updateDeck();
       updateBackground();
       updateChapterProgress();
       // лёгкий параллакс обложки
@@ -664,6 +700,7 @@
         heroArt.style.setProperty('--hp', p.toFixed(3));
       }
       state.lastScrollY = y;
+      snapshotDeck();
     });
   }
 
@@ -1141,7 +1178,7 @@
   function scrollToSection(id, smooth = true) {
     const el = document.getElementById(id);
     if (!el) return;
-    const top = id === 'hero' ? 0 : el.getBoundingClientRect().top + window.scrollY;
+    const top = sectionTop(id);
     window.scrollTo({ top, behavior: smooth && !reduced ? 'smooth' : 'auto' });
     if (!state.galleryOpen) {
       try { history.replaceState(null, '', '#' + id); } catch (e) { /* noop */ }
@@ -1491,14 +1528,19 @@
     };
     if (typeof MQ_REDUCED.addEventListener === 'function') MQ_REDUCED.addEventListener('change', onReducedChange);
 
+    let lastVW = window.innerWidth, lastVH = window.innerHeight;
     window.addEventListener('resize', () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      // На телефоне адресная строка прячется/появляется без смены ширины — это не повод
+      // пересобирать колоду и дёргать скролл: высоты листов заданы в svh и не меняются.
+      const chromeOnly = !finePointer && vw === lastVW && Math.abs(vh - lastVH) < 140;
+      lastVW = vw; lastVH = vh;
+      if (!chromeOnly) fitDeck(false); else updateDeck();
       sizeAtmoCanvas();
       updateBackground(true);
-      if (!reduced) {
-        sizeAura();
-        sizeSplash(true);
-      }
+      if (!reduced) sizeSplash(true);
       updateChapterProgress();
+      updateDeck();
     }, { passive: true });
   }
 
@@ -1639,100 +1681,144 @@
     }, { capture: true, passive: true });
   }
 
-  /* ───────────────────────────── АУРА ПИГМЕНТА ЗА КОНТЕНТОМ ───────────────────────────── */
-  const aura = { ctx: null, W: 0, H: 0, blobs: [], target: { x: 0, y: 0, on: false }, alpha: 0, raf: 0, last: 0, moved: false };
-
-  function sizeAura() {
-    if (!els.auraCanvas) return;
-    const w = window.innerWidth, h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    els.auraCanvas.width = Math.round(w * dpr);
-    els.auraCanvas.height = Math.round(h * dpr);
-    aura.ctx = els.auraCanvas.getContext('2d');
-    if (aura.ctx) aura.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    aura.W = w; aura.H = h;
-    if (!aura.blobs.length) {
-      const radii = [105, 132, 92, 150, 82];
-      const lags = [0.16, 0.11, 0.085, 0.06, 0.045];
-      const oxs = [-34, 42, -68, 78, -12];
-      const oys = [-30, 32, 46, -52, 74];
-      for (let i = 0; i < 5; i++) {
-        aura.blobs.push({ x: w / 2 + oxs[i], y: h * 0.45 + oys[i], r: radii[i], lag: lags[i], ox: oxs[i], oy: oys[i], ci: i % 2 });
-      }
-    }
-  }
-
-  function drawAura(dt) {
-    const ctx = aura.ctx;
-    if (!ctx) return;
-    ctx.clearRect(0, 0, aura.W, aura.H);
-    const colors = state.auraColors || ['#2B46E0', '#F04A2A'];
-    const kBase = Math.max(0.5, dt * 60);
-    for (const b of aura.blobs) {
-      const k = 1 - Math.pow(1 - b.lag, kBase);
-      b.x += (aura.target.x + b.ox - b.x) * k;
-      b.y += (aura.target.y + b.oy - b.y) * k;
-      const c = hexToRgb(colors[b.ci % colors.length]);
-      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-      g.addColorStop(0, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (0.52 * aura.alpha).toFixed(3) + ')');
-      g.addColorStop(0.5, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (0.24 * aura.alpha).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function auraTick(now) {
-    aura.raf = 0;
-    const dt = Math.min(0.05, Math.max(0.001, (now - (aura.last || now)) / 1000));
-    aura.last = now;
-    if (state.galleryOpen || state.menuOpen) aura.target.on = false;
-    if (!aura.target.on) {
-      aura.alpha = Math.max(0, aura.alpha - dt / 0.45);
-      if (aura.alpha <= 0.005) {
-        if (aura.ctx) aura.ctx.clearRect(0, 0, aura.W, aura.H);
-        aura.moved = false;
-        return;
-      }
-    } else {
-      aura.alpha = Math.min(1, aura.alpha + dt / 0.22);
-    }
-    drawAura(dt);
-    let settled = true;
-    for (const b of aura.blobs) {
-      if (Math.abs((aura.target.x + b.ox) - b.x) + Math.abs((aura.target.y + b.oy) - b.y) > 0.6) { settled = false; break; }
-    }
-    if (settled && aura.target.on && aura.alpha >= 0.995 && !aura.moved) return;
-    aura.moved = false;
-    aura.raf = requestAnimationFrame(auraTick);
-  }
-
-  function kickAura(x, y) {
-    aura.target.x = x; aura.target.y = y; aura.target.on = true; aura.moved = true;
+  /* ───────────────────────────── АУРА ПИГМЕНТА (ВНУТРИ ЛИСТОВ) ───────────────────────────── */
+  function initGlow() {
+    const root = document.documentElement;
+    const set = (x, y) => {
+      root.style.setProperty('--gx', x.toFixed(1) + 'px');
+      root.style.setProperty('--gy', y.toFixed(1) + 'px');
+    };
+    const on = () => { if (!reduced) root.classList.add('is-glowing'); };
+    const off = () => root.classList.remove('is-glowing');
+    set(window.innerWidth / 2, window.innerHeight * 0.45);
     if (reduced) return;
-    if (!aura.raf) {
-      aura.last = performance.now();
-      aura.raf = requestAnimationFrame(auraTick);
-    }
-  }
-
-  function initAura() {
-    if (!els.auraCanvas) return;
-    if (reduced) { els.auraCanvas.style.display = 'none'; return; }
-    sizeAura();
-    aura.target.x = window.innerWidth / 2;
-    aura.target.y = window.innerHeight * 0.45;
-    aura.blobs.forEach((b) => { b.x = aura.target.x + b.ox; b.y = aura.target.y + b.oy; });
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' && !e.isPrimary) return;
-      kickAura(e.clientX, e.clientY);
+      set(e.clientX, e.clientY); on();
     }, { passive: true });
-    window.addEventListener('pointerdown', (e) => kickAura(e.clientX, e.clientY), { passive: true });
-    window.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') aura.target.on = false; }, { passive: true });
-    window.addEventListener('pointercancel', () => { aura.target.on = false; }, { passive: true });
-    document.addEventListener('pointerleave', () => { aura.target.on = false; }, { passive: true });
+    window.addEventListener('pointerdown', (e) => { set(e.clientX, e.clientY); on(); }, { passive: true });
+    window.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') off(); }, { passive: true });
+    window.addEventListener('pointercancel', off, { passive: true });
+    document.addEventListener('pointerleave', off, { passive: true });
+  }
+
+  /* ───────────────────────────── СЦЕНА-КОЛОДА: ЛИСТЫ НАКРЫВАЮТ ДРУГ ДРУГА ───────────────────────────── */
+  // Низкие телефоны (ширина ≤ 900 и высота < 700): главы не залипают, а идут потоком
+  // с той же волной-обрезом. Решение принимает JS (data-deck), чтобы прячущаяся
+  // адресная строка не переключала режим туда-сюда прямо во время скролла.
+  function deckShort() { return !!(els.page && els.page.dataset.deck === 'off'); }
+
+  function sectionTop(id) {
+    if (id === 'hero') return 0;
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    if (el.classList.contains('manifest') && el.parentElement && el.parentElement.classList.contains('manifest-wrap')) {
+      return el.parentElement.getBoundingClientRect().top + window.scrollY;
+    }
+    return el.getBoundingClientRect().top + window.scrollY;
+  }
+
+  function deckBox(el) {
+    if (el.classList.contains('chapter')) {
+      return {
+        top: () => el.getBoundingClientRect().top + window.scrollY,
+        height: () => el.getBoundingClientRect().height,
+        pinned: () => !deckShort()
+      };
+    }
+    if (el.classList.contains('hero') || el.classList.contains('manifest')) {
+      const w = el.parentElement;
+      const isHero = el.classList.contains('hero');
+      return {
+        top: () => w.getBoundingClientRect().top + window.scrollY,
+        height: () => w.getBoundingClientRect().height,
+        pinned: () => isHero ? els.page.dataset.heroPin === 'on' : els.page.dataset.manifestPin === 'on'
+      };
+    }
+    return {
+      top: () => el.getBoundingClientRect().top + window.scrollY,
+      height: () => el.getBoundingClientRect().height,
+      pinned: () => false
+    };
+  }
+
+  function captureDeckPosition() {
+    if (!els.page || !state.currentSectionId) return null;
+    const el = document.getElementById(state.currentSectionId);
+    if (!el) return null;
+    const vh = window.innerHeight || 1;
+    const box = deckBox(el);
+    const pinned = box.pinned();
+    const span = Math.max(1, box.height() - (pinned ? vh : 0));
+    const prog = clamp((window.scrollY - box.top()) / span, -0.5, 1.6);
+    return { id: state.currentSectionId, prog };
+  }
+
+  function restoreDeckPosition(pos) {
+    const el = document.getElementById(pos.id);
+    if (!el) return;
+    const vh = window.innerHeight || 1;
+    const box = deckBox(el);
+    const span = Math.max(1, box.height() - (box.pinned() ? vh : 0));
+    window.scrollTo(0, Math.max(0, box.top() + pos.prog * span));
+  }
+
+  // Решаем, влезают ли hero и манифест в экран целиком: если да — они становятся
+  // залипающими листами колоды (следующий лист накрывает их волной); если нет —
+  // остаются в обычном потоке, чтобы ничего не обрезалось на низких телефонах.
+  function snapshotDeck() {
+    const pos = captureDeckPosition();
+    if (pos) state.deckPos = pos;
+    return pos;
+  }
+
+  function fitDeck(initial) {
+    if (!els.page) return;
+    const pos = initial ? null : (state.deckPos || snapshotDeck());
+    els.page.dataset.heroPin = 'off';
+    els.page.dataset.manifestPin = 'off';
+    const vh = window.innerHeight || 1;
+    els.page.dataset.deck = (window.innerWidth <= 900 && vh < 700) ? 'off' : 'on';
+    const hero = $('.hero', els.page);
+    const manifest = $('.manifest', els.page);
+    if (hero && manifest) {
+      const heroFits = hero.offsetHeight <= vh + 2;
+      const manifestFits = manifest.offsetHeight <= vh + 2;
+      els.page.dataset.heroPin = heroFits ? 'on' : 'off';
+      els.page.dataset.manifestPin = (heroFits && manifestFits) ? 'on' : 'off';
+    }
+    if (pos) restoreDeckPosition(pos);
+    updateDeck();
+    snapshotDeck();
+  }
+
+  // --in — насколько лист уже въехал в экран (0..1), --out — насколько его накрыл следующий.
+  // Отсюда все переходы: волна следующего листа, усадка и затемнение предыдущего,
+  // сборка контента въезжающей главы.
+  function updateDeck() {
+    if (!els.acts || !els.acts.length) return;
+    const vh = window.innerHeight || 1;
+    const short = deckShort();
+    const ins = [];
+    for (const act of els.acts) {
+      const stage = act.classList.contains('chapter') ? $('.chapter__stage', act) : act;
+      const r = stage.getBoundingClientRect();
+      const inP = short ? 1 : clamp((vh - r.top) / vh, 0, 1);
+      ins.push(inP);
+      act.style.setProperty('--in', inP.toFixed(3));
+    }
+    for (let i = 0; i < els.acts.length; i++) {
+      const act = els.acts[i];
+      const next = els.acts[i + 1];
+      let out = 0;
+      if (!short && next && next.id !== 'final') {
+        if (next.classList.contains('chapter')) out = ins[i + 1];
+        else if (next.classList.contains('manifest')) out = els.page.dataset.manifestPin === 'on' ? ins[i + 1] : 0;
+      }
+      act.style.setProperty('--out', out.toFixed(3));
+      act.classList.toggle('is-out', out > 0.002);
+      act.classList.toggle('is-entering', !short && ins[i] < 0.999 && ins[i] > 0.0005);
+    }
   }
 
   /* ───────────────────────────── СТАРТ ───────────────────────────── */
@@ -1741,6 +1827,7 @@
     const route = parseHash();
 
     renderPage();
+    fitDeck(true);
     buildPalettes();
     sizeAtmoCanvas();
 
@@ -1749,17 +1836,18 @@
     initPaintZone();
     initMixer();
     initArtInteractions();
-    initAura();
+    initGlow();
     initSplash();
     bindEvents();
 
     const goToSectionInstantly = (id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const top = id === 'hero' ? 0 : el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, top);
+      window.scrollTo(0, sectionTop(id));
+      updateDeck();
       updateBackground(true);
       updateChapterProgress();
+      snapshotDeck();
     };
 
     if (route.type === 'section' && route.id !== 'hero') {
@@ -1777,9 +1865,11 @@
       updateChapterProgress();
     }
 
-    // если шрифты загрузятся позже — пересчитаем прогресс
+    // если шрифты загрузятся позже — пересчитаем раскладку колоды и прогресс
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
+        fitDeck(false);
+        updateBackground(true);
         updateChapterProgress();
       }).catch(() => {});
     }
